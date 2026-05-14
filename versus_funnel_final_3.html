@@ -1,0 +1,1377 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Versus — Funnel & Engagement Analysis</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Inter:opsz,wght@14..32,300;14..32,400;14..32,500;14..32,600;14..32,700&family=Libre+Baskerville:ital,wght@0,400;0,700;1,400&display=swap" rel="stylesheet">
+<style>
+/* ─── DESIGN TOKENS ──────────────────────────────────────────── */
+:root {
+  --bg:          #0D0F16;
+  --surface:     #16181F;
+  --surface2:    #1C1F2A;
+  --surface3:    #21242f;
+  --border-c:    #252527;
+  --border:      1px solid #252527;
+  --primary:     #0F6FC6;
+  --text:        #E1E6F0;
+  --muted:       #A5A5A5;
+  --dim:         #474a57;
+  --green:       #22d998;
+  --yellow:      #f5b942;
+  --red:         #ff4f6e;
+  --radius:      8px;
+
+  /* Pill gradient palette */
+  --pill-blue-l:   #081e48;
+  --pill-blue-r:   #0F6FC6;
+  --pill-green-l:  #082814;
+  --pill-green-r:  #1ac97e;
+  --pill-yellow-l: #2e1600;
+  --pill-yellow-r: #b87910;
+  --pill-red-l:    #3c0614;
+  --pill-red-r:    #ff4f6e;
+}
+
+*, *::before, *::after { box-sizing: border-box; margin: 0; padding: 0; }
+html { scroll-behavior: smooth; }
+
+body {
+  font-family: 'Inter', sans-serif;
+  font-size: 14px;
+  line-height: 1.6;
+  color: var(--text);
+  background: var(--bg);
+  min-height: 100vh;
+  overflow-x: hidden;
+}
+
+/* Background atmosphere — matches Background.png reference */
+body::before {
+  content: '';
+  position: fixed; inset: 0; z-index: 0; pointer-events: none;
+  background:
+    radial-gradient(ellipse 68% 52% at 92% 7%,  rgba(65,12,78,0.42) 0%, transparent 58%),
+    radial-gradient(ellipse 50% 40% at 6%  16%, rgba(10,52,130,0.22) 0%, transparent 52%),
+    radial-gradient(ellipse 40% 30% at 50% 95%, rgba(8,20,50,0.3)   0%, transparent 60%),
+    linear-gradient(165deg, #0e1220 0%, #0b0d15 50%, #080a10 100%);
+}
+
+/* ─── HEADER ─────────────────────────────────────────────────── */
+.header {
+  position: sticky; top: 0; z-index: 100;
+  padding: 22px 40px 0;
+  background: rgba(13,15,22,0.90);
+  backdrop-filter: blur(20px);
+  -webkit-backdrop-filter: blur(20px);
+  border-bottom: var(--border);
+}
+
+.header-top {
+  display: flex; align-items: flex-start;
+  justify-content: space-between;
+  margin-bottom: 20px;
+  gap: 20px;
+}
+
+.header-left { display: flex; align-items: flex-start; gap: 13px; }
+
+/* ── Star logo mark (Frame_2147213304 reference) ── */
+.logo-mark {
+  flex-shrink: 0;
+  width: 38px; height: 38px;
+  border-radius: var(--radius);
+  background: radial-gradient(circle at 38% 38%,
+    rgba(15,111,198,0.5) 0%,
+    rgba(123,47,190,0.28) 55%,
+    transparent 100%);
+  border: 1px solid rgba(255,255,255,0.09);
+  display: flex; align-items: center; justify-content: center;
+  position: relative; overflow: hidden;
+}
+.logo-mark::after {
+  content: '';
+  position: absolute; inset: 0;
+  background: linear-gradient(140deg, rgba(255,255,255,0.09) 0%, transparent 50%);
+  pointer-events: none;
+}
+
+.header-text { padding-top: 1px; }
+.logo-eyebrow {
+  font-size: 10px; font-weight: 600;
+  letter-spacing: 0.15em; text-transform: uppercase;
+  color: var(--muted); line-height: 1;
+}
+.page-title {
+  font-family: 'Libre Baskerville', serif;
+  font-size: 20px; font-weight: 700;
+  color: var(--text); line-height: 1.25;
+  letter-spacing: -0.018em;
+  margin-top: 4px;
+}
+.date-range {
+  font-size: 11px; color: var(--muted);
+  margin-top: 4px; letter-spacing: 0.01em;
+}
+
+/* Rollout badge */
+.rollout-badge {
+  background: var(--surface);
+  border: var(--border);
+  border-radius: var(--radius);
+  padding: 10px 15px;
+  font-size: 11px; color: var(--muted);
+  line-height: 1.9;
+  text-align: right;
+  position: relative; overflow: hidden;
+  flex-shrink: 0;
+}
+.rollout-badge::before {
+  content: '';
+  position: absolute; top: 0; left: 0; right: 0; height: 1px;
+  background: linear-gradient(90deg,
+    transparent 0%,
+    rgba(15,111,198,0.5) 40%,
+    rgba(123,47,190,0.4) 70%,
+    transparent 100%);
+}
+.rollout-badge span { color: var(--yellow); font-weight: 600; }
+.rollout-badge .dim { color: var(--dim); font-size: 10px; }
+
+/* ─── TABS — Tab_Group_Scroll SVG reference ──────────────────── */
+.tabs {
+  display: flex;
+  position: relative;
+}
+
+.tab {
+  padding: 11px 28px;
+  font-family: 'Inter', sans-serif;
+  font-size: 12px; font-weight: 600;
+  letter-spacing: 0.06em; text-transform: uppercase;
+  color: var(--muted);
+  cursor: pointer;
+  position: relative;
+  border-bottom: 2px solid transparent;
+  transition: color 0.18s;
+  user-select: none;
+}
+.tab:hover { color: var(--text); }
+
+/* Active: gradient underline + feGaussianBlur halo below (SVG reference) */
+.tab.active {
+  color: var(--text);
+  border-bottom-color: transparent;
+}
+.tab.active::after {
+  content: '';
+  position: absolute;
+  bottom: -2px; left: 0; right: 0; height: 2px;
+  background: linear-gradient(90deg,
+    transparent 0%,
+    rgba(225,230,240,0.0) 5%,
+    rgba(176,186,209,0.9) 30%,
+    #E1E6F0 50%,
+    rgba(176,186,209,0.9) 70%,
+    rgba(225,230,240,0.0) 95%,
+    transparent 100%);
+}
+.tab.active::before {
+  content: '';
+  position: absolute;
+  bottom: -9px; left: 12%; right: 12%;
+  height: 16px;
+  background: rgba(225,230,240,0.16);
+  filter: blur(9px);
+  border-radius: 4px;
+}
+
+/* ─── LAYOUT ─────────────────────────────────────────────────── */
+.content {
+  position: relative; z-index: 1;
+  padding: 36px 40px 72px;
+  max-width: 1320px;
+}
+.pane { display: none; }
+.pane.active { display: block; }
+
+/* ─── PILL GRADIENT BARS ────────────────────────────────────── */
+/* Replicates the pill image: pill-shaped, dark-to-color sweep,
+   top gloss highlight, glow shadow                              */
+.pill-bar {
+  height: 100%;
+  border-radius: 100px;
+  position: relative;
+  display: flex; align-items: center;
+  overflow: hidden;
+  transition: filter 0.18s;
+}
+/* Inner gloss */
+.pill-bar::after {
+  content: '';
+  position: absolute; inset: 0;
+  background: linear-gradient(to bottom,
+    rgba(255,255,255,0.14) 0%,
+    rgba(255,255,255,0.04) 50%,
+    transparent 100%);
+  border-radius: inherit;
+  pointer-events: none;
+}
+
+.pill-blue {
+  background: linear-gradient(95deg, var(--pill-blue-l) 0%, var(--pill-blue-r) 100%);
+  box-shadow: 0 0 16px rgba(15,111,198,0.38), inset 0 0 0 1px rgba(15,111,198,0.2);
+}
+.pill-green {
+  background: linear-gradient(95deg, var(--pill-green-l) 0%, var(--pill-green-r) 100%);
+  box-shadow: 0 0 16px rgba(34,217,152,0.3), inset 0 0 0 1px rgba(34,217,152,0.18);
+}
+.pill-yellow {
+  background: linear-gradient(95deg, var(--pill-yellow-l) 0%, var(--pill-yellow-r) 100%);
+  box-shadow: 0 0 16px rgba(245,185,66,0.32), inset 0 0 0 1px rgba(245,185,66,0.18);
+}
+.pill-red {
+  background: linear-gradient(95deg, var(--pill-red-l) 0%, var(--pill-red-r) 100%);
+  box-shadow: 0 0 16px rgba(255,79,110,0.38), inset 0 0 0 1px rgba(255,79,110,0.2);
+}
+
+/* ─── STATUS PILLS (drop/conv column) ───────────────────────── */
+.spill {
+  display: inline-flex; align-items: center;
+  padding: 3px 10px; border-radius: 100px;
+  font-size: 11px; font-weight: 600; white-space: nowrap;
+}
+.spill.good {
+  background: linear-gradient(90deg, rgba(8,40,20,0.9), rgba(34,217,152,0.16));
+  color: var(--green); border: 1px solid rgba(34,217,152,0.22);
+}
+.spill.mid {
+  background: linear-gradient(90deg, rgba(46,22,0,0.9), rgba(245,185,66,0.16));
+  color: var(--yellow); border: 1px solid rgba(245,185,66,0.22);
+}
+.spill.bad {
+  background: linear-gradient(90deg, rgba(60,6,20,0.9), rgba(255,79,110,0.16));
+  color: var(--red); border: 1px solid rgba(255,79,110,0.22);
+}
+
+/* ─── CTA BUTTON ─────────────────────────────────────────────── */
+.cta-btn {
+  display: inline-flex; align-items: center; gap: 7px;
+  padding: 8px 18px; border-radius: 100px;
+  font-size: 12px; font-weight: 600;
+  font-family: 'Inter', sans-serif;
+  color: var(--text); border: none; cursor: pointer;
+  position: relative; overflow: hidden;
+  background: linear-gradient(130deg,
+    #081e48 0%, #0F6FC6 40%, #3a1060 72%, #7B2FBE 100%);
+  box-shadow:
+    0 0 20px rgba(15,111,198,0.28),
+    0 0 40px rgba(123,47,190,0.14),
+    inset 0 1px 0 rgba(255,255,255,0.14);
+  transition: transform 0.18s, box-shadow 0.18s;
+}
+.cta-btn::before {
+  content: '';
+  position: absolute; inset: 0; border-radius: inherit;
+  border: 1px solid rgba(255,255,255,0.13);
+  pointer-events: none;
+}
+.cta-btn::after {
+  content: '';
+  position: absolute; inset: 0; border-radius: inherit;
+  background: linear-gradient(to bottom,
+    rgba(255,255,255,0.13) 0%, transparent 55%);
+  pointer-events: none;
+}
+.cta-btn:hover {
+  transform: translateY(-1px);
+  box-shadow:
+    0 0 28px rgba(15,111,198,0.44),
+    0 0 55px rgba(123,47,190,0.22),
+    inset 0 1px 0 rgba(255,255,255,0.2);
+}
+.cta-btn > span { position: relative; z-index: 1; }
+
+/* ─── FUNNEL PANE ────────────────────────────────────────────── */
+.funnel-intro {
+  font-size: 13px; color: var(--muted);
+  margin-bottom: 30px; max-width: 700px; line-height: 1.75;
+}
+.funnel-intro strong { color: var(--text); font-weight: 600; }
+
+.funnel-legend {
+  display: flex; gap: 22px; flex-wrap: wrap;
+  margin-bottom: 22px;
+  font-size: 11px; color: var(--muted);
+  align-items: center;
+}
+.legend-dot {
+  width: 9px; height: 9px; border-radius: 2px;
+  display: inline-block; margin-right: 5px;
+  vertical-align: middle; flex-shrink: 0;
+}
+
+/* Funnel section label */
+.fsec {
+  font-size: 10px; font-weight: 600;
+  letter-spacing: 0.13em; text-transform: uppercase;
+  color: var(--dim);
+  padding-bottom: 10px;
+}
+.fsec.with-top {
+  padding-top: 18px;
+  border-top: var(--border);
+  margin-top: 10px;
+}
+
+/* Funnel step row */
+.funnel-step {
+  display: grid;
+  grid-template-columns: 260px 1fr 130px 130px;
+  align-items: center;
+  margin-bottom: 5px;
+  position: relative;
+}
+
+.step-label {
+  font-size: 12px; font-weight: 500;
+  color: var(--text);
+  padding: 12px 16px 12px 0;
+  line-height: 1.45;
+}
+.step-sub {
+  display: block; font-size: 10px;
+  color: var(--muted); font-weight: 400;
+  margin-top: 2px;
+}
+
+/* Bar track — pill track */
+.bar-track {
+  height: 38px;
+  background: rgba(255,255,255,0.04);
+  border-radius: 100px;
+  border: 1px solid rgba(255,255,255,0.06);
+  position: relative; overflow: visible;
+  cursor: pointer;
+}
+/* clip inner fill to the rounded track */
+.bar-inner {
+  position: absolute; inset: 0;
+  border-radius: 100px;
+  overflow: hidden;
+}
+.bar-track:hover .pill-bar { filter: brightness(1.13) saturate(1.08); }
+
+.bar-label {
+  font-size: 10px; font-weight: 500;
+  color: rgba(255,255,255,0.88);
+  padding-left: 14px;
+  position: relative; z-index: 1;
+  white-space: nowrap; pointer-events: none;
+}
+
+.step-conv {
+  text-align: right; padding-right: 10px;
+  font-size: 13px; font-weight: 600;
+  font-variant-numeric: tabular-nums;
+}
+.step-drop { text-align: right; }
+
+/* Connector line */
+.connector {
+  width: 2px; height: 6px;
+  margin-left: 129px;
+  background: var(--border-c);
+}
+.connector.big {
+  height: 12px;
+  background: rgba(255,79,110,0.55);
+}
+
+/* ─── TOOLTIP ────────────────────────────────────────────────── */
+.tooltip {
+  display: none;
+  position: absolute;
+  left: calc(100% + 12px);
+  top: 50%; transform: translateY(-40%);
+  background: var(--surface2);
+  border: var(--border);
+  border-radius: var(--radius);
+  padding: 14px 16px;
+  width: 318px; z-index: 300;
+  pointer-events: none;
+  box-shadow:
+    0 12px 40px rgba(0,0,0,0.55),
+    0 0 0 1px rgba(255,255,255,0.04);
+}
+.tooltip::before {
+  content: '';
+  position: absolute; top: 0; left: 0; right: 0; height: 1px;
+  background: linear-gradient(90deg,
+    transparent, rgba(15,111,198,0.45), rgba(123,47,190,0.35), transparent);
+}
+.bar-track:hover .tooltip { display: block; }
+
+.tt-title {
+  font-family: 'Libre Baskerville', serif;
+  font-size: 12px; font-weight: 700;
+  color: var(--text); margin-bottom: 9px;
+}
+.tt-row {
+  display: flex; justify-content: space-between;
+  font-size: 11px; color: var(--muted);
+  padding: 3px 0;
+  border-bottom: 1px solid rgba(37,37,39,0.8);
+}
+.tt-row:last-of-type { border-bottom: none; }
+.tt-row span:last-child {
+  color: var(--text);
+  font-variant-numeric: tabular-nums;
+}
+.tt-note {
+  font-size: 11px; color: var(--yellow);
+  margin-top: 9px; padding-top: 9px;
+  border-top: var(--border);
+  line-height: 1.55;
+}
+.tt-note.red   { color: var(--red); }
+.tt-note.green { color: var(--green); }
+
+/* ─── MATCH CARDS ────────────────────────────────────────────── */
+.match-grid {
+  margin-top: 48px; padding-top: 32px;
+  border-top: var(--border);
+}
+.match-grid-title {
+  font-family: 'Libre Baskerville', serif;
+  font-size: 16px; font-weight: 700;
+  color: var(--text); margin-bottom: 4px;
+}
+.match-grid-sub {
+  font-size: 12px; color: var(--muted); margin-bottom: 22px;
+}
+
+.match-cards {
+  display: grid;
+  grid-template-columns: repeat(7, 1fr);
+  gap: 10px;
+}
+
+.match-card {
+  background: var(--surface);
+  border: var(--border);
+  border-radius: var(--radius);
+  padding: 14px 12px;
+  position: relative; overflow: hidden;
+  transition: border-color 0.18s, transform 0.18s;
+  cursor: default;
+}
+.match-card::before {
+  content: '';
+  position: absolute; top: 0; left: 0; right: 0; height: 1px;
+  background: linear-gradient(90deg,
+    transparent, rgba(255,255,255,0.07), transparent);
+}
+.match-card:hover {
+  border-color: rgba(255,255,255,0.14);
+  transform: translateY(-2px);
+}
+.match-card.marquee { border-color: rgba(245,185,66,0.38); }
+.match-card.marquee:hover { border-color: rgba(245,185,66,0.65); }
+.match-card.rollout { opacity: 0.65; }
+
+.match-id {
+  font-size: 10px; color: var(--muted);
+  font-weight: 500; letter-spacing: 0.04em;
+}
+.match-date {
+  font-family: 'Libre Baskerville', serif;
+  font-size: 11px; font-weight: 700;
+  color: var(--text); margin-top: 2px; margin-bottom: 11px;
+}
+.match-stat { margin-bottom: 7px; }
+.match-stat-label {
+  font-size: 9px; color: var(--muted);
+  text-transform: uppercase; letter-spacing: 0.07em;
+}
+.match-stat-value {
+  font-size: 13px; font-weight: 600;
+  color: var(--text);
+  font-variant-numeric: tabular-nums;
+}
+.match-stat-value.green  { color: var(--green); }
+.match-stat-value.yellow { color: var(--yellow); }
+.match-stat-value.red    { color: var(--red); }
+
+.match-badge {
+  position: absolute; top: 8px; right: 8px;
+  font-size: 9px; font-weight: 600;
+  padding: 2px 7px; border-radius: 100px;
+}
+.match-badge.marquee {
+  background: rgba(245,185,66,0.14);
+  color: var(--yellow);
+  border: 1px solid rgba(245,185,66,0.26);
+}
+.match-badge.rollout {
+  background: rgba(165,165,165,0.1);
+  color: var(--muted);
+  border: 1px solid rgba(165,165,165,0.15);
+}
+
+/* ─── ANALYSIS PANE ─────────────────────────────────────────── */
+.section-title {
+  font-family: 'Libre Baskerville', serif;
+  font-size: 13px; font-weight: 700;
+  color: var(--muted);
+  margin-bottom: 16px;
+  display: flex; align-items: center; gap: 10px;
+  text-transform: uppercase; letter-spacing: 0.07em;
+}
+.section-title::after {
+  content: ''; flex: 1; height: 1px;
+  background: var(--border-c);
+}
+
+/* Insight cards */
+.analysis-grid {
+  display: grid; grid-template-columns: 1fr 1fr;
+  gap: 16px; margin-bottom: 28px;
+}
+.full-card { grid-column: 1 / -1; }
+
+.insight-card {
+  background: var(--surface);
+  border: var(--border);
+  border-left: 3px solid var(--border-c);
+  border-radius: var(--radius);
+  padding: 20px;
+  position: relative; overflow: hidden;
+  transition: transform 0.15s;
+}
+.insight-card::before {
+  content: '';
+  position: absolute; top: 0; left: 0; right: 0; height: 1px;
+  background: linear-gradient(90deg,
+    transparent, rgba(255,255,255,0.05), transparent);
+}
+.insight-card:hover { transform: translateY(-1px); }
+.insight-card.red    { border-left-color: var(--red); }
+.insight-card.yellow { border-left-color: var(--yellow); }
+.insight-card.green  { border-left-color: var(--green); }
+.insight-card.blue   { border-left-color: var(--primary); }
+
+.insight-header {
+  display: flex; align-items: flex-start;
+  gap: 10px; margin-bottom: 10px;
+}
+.insight-icon { font-size: 18px; flex-shrink: 0; margin-top: 1px; }
+.insight-title {
+  font-family: 'Libre Baskerville', serif;
+  font-size: 13px; font-weight: 700;
+  color: var(--text); line-height: 1.4;
+}
+.insight-body {
+  font-size: 12px; color: var(--muted); line-height: 1.8;
+}
+.insight-body strong { color: var(--text); font-weight: 600; }
+
+/* Inline metric chip */
+.im {
+  display: inline-flex; align-items: center;
+  background: var(--surface2); border: var(--border);
+  border-radius: 4px; padding: 1px 7px;
+  font-size: 11px; font-weight: 600;
+  color: var(--primary); margin: 1px 2px;
+  font-variant-numeric: tabular-nums;
+}
+
+/* Power card stats */
+.pc-row { display: flex; gap: 10px; margin: 12px 0; }
+.pc-card {
+  flex: 1; background: var(--surface2);
+  border: var(--border); border-radius: var(--radius);
+  padding: 12px 14px; text-align: center;
+  position: relative; overflow: hidden;
+}
+.pc-card::before {
+  content: '';
+  position: absolute; top: 0; left: 0; right: 0; height: 1px;
+  background: linear-gradient(90deg,
+    transparent, rgba(255,255,255,0.08), transparent);
+}
+/* Highlight card gets pill-gradient surface */
+.pc-card.highlight {
+  background: linear-gradient(135deg,
+    rgba(10,30,72,0.65) 0%,
+    rgba(123,47,190,0.18) 100%);
+  border-color: rgba(123,47,190,0.32);
+  box-shadow: 0 0 20px rgba(123,47,190,0.14);
+}
+.pc-num {
+  font-family: 'Libre Baskerville', serif;
+  font-size: 26px; font-weight: 700;
+  color: #7B2FBE;
+}
+.pc-label { font-size: 11px; color: var(--muted); margin-top: 2px; }
+.pc-sub {
+  font-size: 10px; color: var(--dim);
+  margin-top: 3px; font-variant-numeric: tabular-nums;
+}
+
+/* "What's working" grid */
+.good-grid {
+  display: grid; grid-template-columns: repeat(3,1fr);
+  gap: 14px; margin-bottom: 28px;
+}
+.good-card {
+  background: var(--surface);
+  border: var(--border);
+  border-radius: var(--radius);
+  padding: 18px; position: relative; overflow: hidden;
+}
+/* Pill gradient accent strip on top */
+.good-card::before {
+  content: '';
+  position: absolute; top: 0; left: 0; right: 0; height: 2px;
+  background: linear-gradient(90deg,
+    rgba(8,40,20,0.6), #22d998, rgba(8,40,20,0.6));
+  box-shadow: 0 0 8px rgba(34,217,152,0.4);
+}
+.good-title {
+  font-family: 'Libre Baskerville', serif;
+  font-size: 13px; font-weight: 700;
+  color: var(--green); margin-bottom: 8px;
+}
+.good-body { font-size: 12px; color: var(--muted); line-height: 1.75; }
+.good-body strong { color: var(--text); font-weight: 600; }
+
+/* Next steps */
+.ns-group {
+  background: var(--surface); border: var(--border);
+  border-radius: var(--radius); padding: 20px 24px;
+  margin-bottom: 14px; position: relative; overflow: hidden;
+}
+.ns-group::before {
+  content: '';
+  position: absolute; top: 0; left: 0; right: 0; height: 1px;
+  background: linear-gradient(90deg,
+    transparent, rgba(15,111,198,0.35), transparent);
+}
+.ns-group-header {
+  display: flex; align-items: center;
+  gap: 12px; margin-bottom: 16px;
+}
+.ns-tag {
+  font-size: 10px; font-weight: 600;
+  padding: 3px 11px; border-radius: 100px;
+  letter-spacing: 0.05em; white-space: nowrap;
+}
+.ns-tag.immediate {
+  background: linear-gradient(90deg,
+    rgba(60,6,20,0.8), rgba(255,79,110,0.18));
+  color: var(--red);
+  border: 1px solid rgba(255,79,110,0.28);
+}
+.ns-tag.post {
+  background: linear-gradient(90deg,
+    rgba(8,30,72,0.8), rgba(15,111,198,0.18));
+  color: #60A5FA;
+  border: 1px solid rgba(15,111,198,0.28);
+}
+.ns-group-title {
+  font-family: 'Libre Baskerville', serif;
+  font-size: 14px; font-weight: 700; color: var(--text);
+}
+
+.ns-item {
+  display: grid; grid-template-columns: 24px 1fr auto;
+  gap: 12px; align-items: start;
+  padding: 12px 0; border-bottom: var(--border);
+}
+.ns-item:last-child { border-bottom: none; padding-bottom: 0; }
+.ns-num { font-size: 11px; color: var(--dim); padding-top: 2px; }
+.ns-title {
+  font-size: 13px; font-weight: 600;
+  color: var(--text); margin-bottom: 5px;
+}
+.ns-body { font-size: 12px; color: var(--muted); line-height: 1.7; }
+.ns-body strong { color: var(--text); font-weight: 600; }
+.ns-body code {
+  display: block; margin-top: 9px;
+  background: var(--surface2); border: var(--border);
+  border-radius: 5px; padding: 8px 12px;
+  font-family: 'Inter', monospace;
+  font-size: 11px; color: var(--yellow); line-height: 1.65;
+}
+.ns-effort { align-self: start; padding-top: 2px; }
+.effort-tag {
+  font-size: 10px; font-weight: 600;
+  padding: 3px 9px; border-radius: 100px;
+  white-space: nowrap;
+}
+.effort-tag.low {
+  background: rgba(34,217,152,0.1); color: var(--green);
+  border: 1px solid rgba(34,217,152,0.22);
+}
+.effort-tag.med {
+  background: rgba(245,185,66,0.1); color: var(--yellow);
+  border: 1px solid rgba(245,185,66,0.22);
+}
+.effort-tag.high {
+  background: rgba(255,79,110,0.1); color: var(--red);
+  border: 1px solid rgba(255,79,110,0.22);
+}
+
+/* ─── UTILITY ────────────────────────────────────────────────── */
+.mb-32 { margin-bottom: 32px; }
+
+::-webkit-scrollbar { width: 4px; }
+::-webkit-scrollbar-track { background: transparent; }
+::-webkit-scrollbar-thumb { background: #252527; border-radius: 2px; }
+
+/* ─── RESPONSIVE ─────────────────────────────────────────────── */
+@media (max-width: 1020px) {
+  .header  { padding: 16px 20px 0; }
+  .content { padding: 24px 20px 48px; }
+  .funnel-step { grid-template-columns: 175px 1fr 95px 90px; }
+  .analysis-grid { grid-template-columns: 1fr; }
+  .good-grid { grid-template-columns: 1fr 1fr; }
+  .match-cards { grid-template-columns: repeat(4,1fr); }
+}
+@media (max-width: 680px) {
+  .header-top { flex-direction: column; }
+  .good-grid { grid-template-columns: 1fr; }
+  .match-cards { grid-template-columns: repeat(2,1fr); }
+  .funnel-step { grid-template-columns: 140px 1fr 72px 72px; }
+}
+</style>
+</head>
+<body>
+
+<!-- ═══════════════════════════════════════════════════
+     HEADER
+════════════════════════════════════════════════════ -->
+<div class="header">
+  <div class="header-top">
+
+    <div class="header-left">
+      <!-- Star logo — Frame_2147213304 reference -->
+      <div class="logo-mark">
+        <svg width="20" height="20" viewBox="0 0 20 20" fill="none" xmlns="http://www.w3.org/2000/svg">
+          <!-- 8-point star body -->
+          <path d="M10 0.5 L11.55 8.45 L19.5 10 L11.55 11.55 L10 19.5 L8.45 11.55 L0.5 10 L8.45 8.45 Z"
+                fill="#E1E6F0" fill-opacity="0.9"/>
+          <!-- Inner glowing core -->
+          <path d="M10 4 L11.1 9 L16 10 L11.1 11 L10 16 L8.9 11 L4 10 L8.9 9 Z"
+                fill="rgba(15,111,198,0.6)"/>
+          <!-- Diagonal tips -->
+          <path d="M10 0.5 L10.5 3.2 L12.8 0.5" fill="#E1E6F0" fill-opacity="0.35"/>
+          <path d="M10 19.5 L9.5 16.8 L7.2 19.5" fill="#E1E6F0" fill-opacity="0.35"/>
+          <path d="M0.5 10 L3.2 10.5 L0.5 12.8" fill="#E1E6F0" fill-opacity="0.35"/>
+          <path d="M19.5 10 L16.8 9.5 L19.5 7.2" fill="#E1E6F0" fill-opacity="0.35"/>
+        </svg>
+      </div>
+
+      <div class="header-text">
+        <div class="logo-eyebrow">Versus · Product Analytics</div>
+        <div class="page-title">Funnel & Engagement Report</div>
+        <div class="date-range">M49 – M55 &nbsp;·&nbsp; 6 May – 11 May 2025 &nbsp;·&nbsp; IPL Season</div>
+      </div>
+    </div>
+
+    <div class="rollout-badge">
+      <div>M49–M50 (6–7 May) <span>5% rollout</span></div>
+      <div>M51+ (8 May) <span>100% rollout</span></div>
+      <div class="dim" style="margin-top:3px;">M53–M54: Sunday marquee fixtures</div>
+    </div>
+  </div>
+
+  <!-- Tabs — Tab_Group_Scroll reference -->
+  <div class="tabs">
+    <div class="tab active" onclick="switchTab('funnel')">Funnel</div>
+    <div class="tab" onclick="switchTab('analysis')">Analysis</div>
+  </div>
+</div>
+
+
+<!-- ═══════════════════════════════════════════════════
+     CONTENT
+════════════════════════════════════════════════════ -->
+<div class="content">
+
+<!-- ╔══════════════════════════════════════════╗
+     ║  FUNNEL PANE                             ║
+     ╚══════════════════════════════════════════╝ -->
+<div class="pane active" id="pane-funnel">
+
+  <p class="funnel-intro">
+    Conversion funnel from <strong>Jeeto tab entry → Score Summary</strong>. Base = eligible users (arrived before match start). M49–M50 are 5% rollout; treat with caution. <strong>Hover each bar</strong> for per-match breakdown and callouts.
+  </p>
+
+  <div class="funnel-legend">
+    <div><span class="legend-dot" style="background:var(--green)"></span>Good (&gt;90%)</div>
+    <div><span class="legend-dot" style="background:var(--yellow)"></span>Watch (70–90%)</div>
+    <div><span class="legend-dot" style="background:var(--red)"></span>Critical (&lt;70%)</div>
+    <div style="margin-left:auto;color:var(--dim);font-size:11px;">All % relative to eligible user base unless noted as "vs prev step"</div>
+  </div>
+
+  <div class="funnel-wrapper">
+
+    <div class="fsec">Pre-game journey</div>
+
+    <!-- ── Step: Banner clicks ── -->
+    <div class="funnel-step">
+      <div class="step-label">Jeeto Tab → Banner Click
+        <span class="step-sub">Entry to match watch page Jeeto tab, then clicking Versus banner</span>
+      </div>
+      <div class="bar-track">
+        <div class="bar-inner">
+          <div class="pill-bar pill-blue" style="width:100%">
+            <span class="bar-label">21,21,251 total banner clicks</span>
+          </div>
+        </div>
+        <div class="tooltip">
+          <div class="tt-title">Banner Clicks (all 7 matches)</div>
+          <div class="tt-row"><span>M49 · 6 May</span><span>92,337</span></div>
+          <div class="tt-row"><span>M50 · 7 May</span><span>1,36,755</span></div>
+          <div class="tt-row"><span>M51 · 8 May</span><span>2,70,788</span></div>
+          <div class="tt-row"><span>M52 · 9 May</span><span>4,29,620</span></div>
+          <div class="tt-row"><span>M53 · 10 May G1 ★</span><span>5,35,411</span></div>
+          <div class="tt-row"><span>M54 · 10 May G2 ★</span><span>5,55,827</span></div>
+          <div class="tt-row"><span>M55 · 11 May</span><span>4,00,513</span></div>
+          <div class="tt-note">★ Sunday marquee — highest banner volumes of the season. M54 exceeded M53 despite being the second game of the day, suggesting strong same-day word-of-mouth.</div>
+        </div>
+      </div>
+      <div class="step-conv" style="color:var(--muted)">—</div>
+      <div class="step-drop">—</div>
+    </div>
+
+    <div class="connector"></div>
+
+    <!-- ── Step: Eligible ── -->
+    <div class="funnel-step">
+      <div class="step-label">Eligible users
+        <span class="step-sub">Arrived before match start · Funnel base = 100%</span>
+      </div>
+      <div class="bar-track">
+        <div class="bar-inner">
+          <div class="pill-bar pill-blue" style="width:37.8%">
+            <span class="bar-label">8,03,019</span>
+          </div>
+        </div>
+        <div class="tooltip">
+          <div class="tt-title">Banner → Eligible Conversion</div>
+          <div class="tt-row"><span>M49 (5% rollout)</span><span>27,550 &nbsp;29.8%</span></div>
+          <div class="tt-row"><span>M50 (5% rollout)</span><span>43,169 &nbsp;31.6%</span></div>
+          <div class="tt-row"><span>M51</span><span>1,12,100 &nbsp;41.4%</span></div>
+          <div class="tt-row"><span>M52</span><span>1,33,340 &nbsp;31.0%</span></div>
+          <div class="tt-row"><span>M53 ★ Sunday</span><span>2,17,054 &nbsp;40.5%</span></div>
+          <div class="tt-row"><span>M54 ★ Sunday</span><span>1,45,652 &nbsp;26.2%</span></div>
+          <div class="tt-row"><span>M55</span><span>1,24,154 &nbsp;31.0%</span></div>
+          <div class="tt-note">~62–70% of banner clickers are arriving post-match-start and are locked out. This is the largest untapped pool in the entire funnel. Late-join or spectator mode is a significant future opportunity.</div>
+        </div>
+      </div>
+      <div class="step-conv" style="color:var(--text)">100%</div>
+      <div class="step-drop"><span class="spill mid">~38% of clicks</span></div>
+    </div>
+
+    <div class="connector"></div>
+
+    <!-- ── Step: First pick ── -->
+    <div class="funnel-step">
+      <div class="step-label">First matchup pick made
+        <span class="step-sub">At least 1 of 5 players selected</span>
+      </div>
+      <div class="bar-track">
+        <div class="bar-inner">
+          <div class="pill-bar pill-green" style="width:88.4%">
+            <span class="bar-label">7,09,479</span>
+          </div>
+        </div>
+        <div class="tooltip">
+          <div class="tt-title">Eligible → First Pick</div>
+          <div class="tt-row"><span>M49</span><span>24,222 / 27,550 &nbsp;87.9%</span></div>
+          <div class="tt-row"><span>M50</span><span>39,293 / 43,169 &nbsp;91.0%</span></div>
+          <div class="tt-row"><span>M51</span><span>99,399 / 1,12,100 &nbsp;88.7%</span></div>
+          <div class="tt-row"><span>M52</span><span>1,13,581 / 1,33,340 &nbsp;85.2%</span></div>
+          <div class="tt-row"><span>M53 ★</span><span>1,93,177 / 2,17,054 &nbsp;89.0%</span></div>
+          <div class="tt-row"><span>M54 ★</span><span>1,31,127 / 1,45,652 &nbsp;90.0%</span></div>
+          <div class="tt-row"><span>M55</span><span>1,07,680 / 1,24,154 &nbsp;86.7%</span></div>
+          <div class="tt-note green">Strong across all matches. The matchup format is immediately intuitive — only ~11% exit without a single pick.</div>
+        </div>
+      </div>
+      <div class="step-conv" style="color:var(--green)">88.4%</div>
+      <div class="step-drop"><span class="spill good">−11.6%</span></div>
+    </div>
+
+    <div class="connector"></div>
+
+    <!-- ── Picks 2–4 ── -->
+    <div class="funnel-step">
+      <div class="step-label">Picks 2 → 4 completed
+        <span class="step-sub">Stepwise drop: ~1–2% per pick</span>
+      </div>
+      <div class="bar-track">
+        <div class="bar-inner">
+          <div class="pill-bar pill-green" style="width:84.7%">
+            <span class="bar-label">6,80,094 after pick 4</span>
+          </div>
+        </div>
+        <div class="tooltip">
+          <div class="tt-title">Pick-by-pick drop (all matches combined)</div>
+          <div class="tt-row"><span>After pick 1</span><span>7,09,479 &nbsp;88.4%</span></div>
+          <div class="tt-row"><span>After pick 2</span><span>6,96,346 &nbsp;86.7% &nbsp;−1.7pp</span></div>
+          <div class="tt-row"><span>After pick 3</span><span>6,86,071 &nbsp;85.4% &nbsp;−1.3pp</span></div>
+          <div class="tt-row"><span>After pick 4</span><span>6,80,094 &nbsp;84.7% &nbsp;−0.7pp</span></div>
+          <div class="tt-note green">Drop tightens with each pick — users get more committed the deeper they go. This is ideal behaviour for a selection funnel.</div>
+        </div>
+      </div>
+      <div class="step-conv" style="color:var(--green)">84.7%</div>
+      <div class="step-drop"><span class="spill good">−3.7% total</span></div>
+    </div>
+
+    <div class="connector"></div>
+
+    <!-- ── All 5 picks ── -->
+    <div class="funnel-step">
+      <div class="step-label">All 5 picks completed
+        <span class="step-sub">Full matchup selection done</span>
+      </div>
+      <div class="bar-track">
+        <div class="bar-inner">
+          <div class="pill-bar pill-green" style="width:82.7%">
+            <span class="bar-label">6,64,050</span>
+          </div>
+        </div>
+        <div class="tooltip">
+          <div class="tt-title">All 5 Selected (per match)</div>
+          <div class="tt-row"><span>M49</span><span>23,041 / 27,550 &nbsp;83.6%</span></div>
+          <div class="tt-row"><span>M50</span><span>36,212 / 43,169 &nbsp;83.9%</span></div>
+          <div class="tt-row"><span>M51</span><span>93,906 / 1,12,100 &nbsp;83.8%</span></div>
+          <div class="tt-row"><span>M52</span><span>1,08,429 / 1,33,340 &nbsp;81.3%</span></div>
+          <div class="tt-row"><span>M53 ★</span><span>1,81,749 / 2,17,054 &nbsp;83.7%</span></div>
+          <div class="tt-row"><span>M54 ★</span><span>1,27,056 / 1,45,652 &nbsp;87.2%</span></div>
+          <div class="tt-row"><span>M55</span><span>1,02,658 / 1,24,154 &nbsp;82.7%</span></div>
+          <div class="tt-note">M54 (Sunday G2) shows highest completion — likely returning players who already know the flow from M53 earlier that day.</div>
+        </div>
+      </div>
+      <div class="step-conv" style="color:var(--green)">82.7%</div>
+      <div class="step-drop"><span class="spill good">−2.0%</span></div>
+    </div>
+
+    <div class="connector big"></div>
+
+    <!-- ── Team confirmed ── -->
+    <div class="funnel-step">
+      <div class="step-label">⚠ Team confirmed & created
+        <span class="step-sub">9.3% gap vs 5-pick completion</span>
+      </div>
+      <div class="bar-track">
+        <div class="bar-inner">
+          <div class="pill-bar pill-yellow" style="width:75%">
+            <span class="bar-label">6,02,053</span>
+          </div>
+        </div>
+        <div class="tooltip">
+          <div class="tt-title">⚠ Confirm Screen Drop-off</div>
+          <div class="tt-row"><span>M49</span><span>20,702 / 27,550 &nbsp;75.1%</span></div>
+          <div class="tt-row"><span>M50</span><span>30,838 / 43,169 &nbsp;71.4%</span></div>
+          <div class="tt-row"><span>M51</span><span>82,857 / 1,12,100 &nbsp;73.9%</span></div>
+          <div class="tt-row"><span>M52</span><span>97,804 / 1,33,340 &nbsp;73.3%</span></div>
+          <div class="tt-row"><span>M53 ★</span><span>1,61,739 / 2,17,054 &nbsp;74.5%</span></div>
+          <div class="tt-row"><span>M54 ★</span><span>1,15,475 / 1,45,652 &nbsp;79.3%</span></div>
+          <div class="tt-row"><span>M55</span><span>92,678 / 1,24,154 &nbsp;74.6%</span></div>
+          <div class="tt-note">M54's 79.3% is a notable outlier — 4–5pp above average. Returning same-day players likely drove this. Edit CTA (7–10% click, ~30% confirm rate) may be creating phantom drop — users mis-clicking Edit instead of Confirm.</div>
+        </div>
+      </div>
+      <div class="step-conv" style="color:var(--yellow)">75.0%</div>
+      <div class="step-drop"><span class="spill mid">−9.3% vs prev</span></div>
+    </div>
+
+    <div class="connector"></div>
+
+    <!-- ── Live tracking ── -->
+    <div class="funnel-step">
+      <div class="step-label">Live tracking (in-match)
+        <span class="step-sub">Engaged on progress page during match</span>
+      </div>
+      <div class="bar-track">
+        <div class="bar-inner">
+          <div class="pill-bar pill-green" style="width:75.4%">
+            <span class="bar-label">6,05,809</span>
+          </div>
+        </div>
+        <div class="tooltip">
+          <div class="tt-title">Team Created → Tracking</div>
+          <div class="tt-row"><span>M49</span><span>20,721 / 20,702 &nbsp;≈100%</span></div>
+          <div class="tt-row"><span>M50</span><span>31,843 / 30,838 &nbsp;≈100%</span></div>
+          <div class="tt-row"><span>M51</span><span>84,300 / 82,857 &nbsp;≈100%</span></div>
+          <div class="tt-row"><span>M52</span><span>97,898 / 97,804 &nbsp;≈100%</span></div>
+          <div class="tt-row"><span>M53 ★</span><span>1,61,712 / 1,61,739 &nbsp;≈100%</span></div>
+          <div class="tt-row"><span>M54 ★</span><span>1,16,233 / 1,15,475 &nbsp;≈100%</span></div>
+          <div class="tt-row"><span>M55</span><span>94,102 / 92,678 &nbsp;≈100%</span></div>
+          <div class="tt-note green">Near-perfect pass-through. Every team creator is engaging with the live match. Slight overcount on some matches likely from revisits. This is the strongest signal in the funnel.</div>
+        </div>
+      </div>
+      <div class="step-conv" style="color:var(--green)">≈100% of creators</div>
+      <div class="step-drop"><span class="spill good">≈0%</span></div>
+    </div>
+
+    <div class="connector big"></div>
+
+    <!-- ── Results page ── -->
+    <div class="funnel-step">
+      <div class="step-label">🚨 Results / Summary page
+        <span class="step-sub">Viewed final score & outcome</span>
+      </div>
+      <div class="bar-track">
+        <div class="bar-inner">
+          <div class="pill-bar pill-red" style="width:5.7%">
+          </div>
+        </div>
+        <div style="
+          position:absolute; left:calc(5.7% + 14px);
+          top:50%; transform:translateY(-50%);
+          font-size:10px; font-weight:600; color:var(--red);
+          pointer-events:none; white-space:nowrap;">
+          45,626 — 92.5% didn't reach here
+        </div>
+        <div class="tooltip">
+          <div class="tt-title">🚨 Tracking → Results (per match)</div>
+          <div class="tt-row"><span>M49</span><span>1,430 / 20,721 &nbsp;6.9%</span></div>
+          <div class="tt-row"><span>M50</span><span>1,259 / 31,843 &nbsp;3.9%</span></div>
+          <div class="tt-row"><span>M51</span><span>7,749 / 84,300 &nbsp;9.2%</span></div>
+          <div class="tt-row"><span>M52</span><span>7,528 / 97,898 &nbsp;7.7%</span></div>
+          <div class="tt-row"><span>M53 ★</span><span>7,856 / 1,61,712 &nbsp;4.9%</span></div>
+          <div class="tt-row"><span>M54 ★</span><span>11,635 / 1,16,233 &nbsp;10.0%</span></div>
+          <div class="tt-row"><span>M55</span><span>8,171 / 94,102 &nbsp;8.7%</span></div>
+          <div class="tt-note red">Worst drop in the entire funnel. Primary cause: results page becomes inaccessible once the match stream ends. Notifications are the immediate fix. M53 (marquee) is worst at 4.9% — larger casual audience more likely to drift away post-match.</div>
+        </div>
+      </div>
+      <div class="step-conv" style="color:var(--red)">5.7%</div>
+      <div class="step-drop"><span class="spill bad">−92.5% vs prev</span></div>
+    </div>
+
+  </div><!-- /funnel-wrapper -->
+
+  <!-- Per-match cards -->
+  <div class="match-grid">
+    <div class="match-grid-title">Per-Match Snapshot</div>
+    <div class="match-grid-sub">Key conversion rates per match. Hover for context. Dimmed = 5% rollout period.</div>
+    <div class="match-cards">
+
+      <div class="match-card rollout">
+        <div class="match-badge rollout">5% rollout</div>
+        <div class="match-id">M49</div>
+        <div class="match-date">6 May</div>
+        <div class="match-stat"><div class="match-stat-label">Eligible</div><div class="match-stat-value">27,550</div></div>
+        <div class="match-stat"><div class="match-stat-label">Team Created</div><div class="match-stat-value yellow">75.1%</div></div>
+        <div class="match-stat"><div class="match-stat-label">Results reach</div><div class="match-stat-value red">6.9%</div></div>
+      </div>
+
+      <div class="match-card rollout">
+        <div class="match-badge rollout">5% rollout</div>
+        <div class="match-id">M50</div>
+        <div class="match-date">7 May</div>
+        <div class="match-stat"><div class="match-stat-label">Eligible</div><div class="match-stat-value">43,169</div></div>
+        <div class="match-stat"><div class="match-stat-label">Team Created</div><div class="match-stat-value yellow">71.4%</div></div>
+        <div class="match-stat"><div class="match-stat-label">Results reach</div><div class="match-stat-value red">3.9%</div></div>
+      </div>
+
+      <div class="match-card">
+        <div class="match-id">M51</div>
+        <div class="match-date">8 May · Full rollout</div>
+        <div class="match-stat"><div class="match-stat-label">Eligible</div><div class="match-stat-value">1,12,100</div></div>
+        <div class="match-stat"><div class="match-stat-label">Team Created</div><div class="match-stat-value yellow">73.9%</div></div>
+        <div class="match-stat"><div class="match-stat-label">Results reach</div><div class="match-stat-value red">9.2%</div></div>
+      </div>
+
+      <div class="match-card">
+        <div class="match-id">M52</div>
+        <div class="match-date">9 May</div>
+        <div class="match-stat"><div class="match-stat-label">Eligible</div><div class="match-stat-value">1,33,340</div></div>
+        <div class="match-stat"><div class="match-stat-label">Team Created</div><div class="match-stat-value yellow">73.3%</div></div>
+        <div class="match-stat"><div class="match-stat-label">Results reach</div><div class="match-stat-value red">7.7%</div></div>
+      </div>
+
+      <div class="match-card marquee">
+        <div class="match-badge marquee">★ Marquee</div>
+        <div class="match-id">M53</div>
+        <div class="match-date">10 May · Sun G1</div>
+        <div class="match-stat"><div class="match-stat-label">Eligible</div><div class="match-stat-value">2,17,054</div></div>
+        <div class="match-stat"><div class="match-stat-label">Team Created</div><div class="match-stat-value yellow">74.5%</div></div>
+        <div class="match-stat"><div class="match-stat-label">Results reach</div><div class="match-stat-value red">4.9% ↓</div></div>
+      </div>
+
+      <div class="match-card marquee">
+        <div class="match-badge marquee">★ Marquee</div>
+        <div class="match-id">M54</div>
+        <div class="match-date">10 May · Sun G2</div>
+        <div class="match-stat"><div class="match-stat-label">Eligible</div><div class="match-stat-value">1,45,652</div></div>
+        <div class="match-stat"><div class="match-stat-label">Team Created</div><div class="match-stat-value green">79.3% ↑</div></div>
+        <div class="match-stat"><div class="match-stat-label">Results reach</div><div class="match-stat-value yellow">10.0% ↑</div></div>
+      </div>
+
+      <div class="match-card">
+        <div class="match-id">M55</div>
+        <div class="match-date">11 May</div>
+        <div class="match-stat"><div class="match-stat-label">Eligible</div><div class="match-stat-value">1,24,154</div></div>
+        <div class="match-stat"><div class="match-stat-label">Team Created</div><div class="match-stat-value yellow">74.6%</div></div>
+        <div class="match-stat"><div class="match-stat-label">Results reach</div><div class="match-stat-value red">8.7%</div></div>
+      </div>
+
+    </div>
+  </div>
+
+</div><!-- /pane-funnel -->
+
+
+<!-- ╔══════════════════════════════════════════╗
+     ║  ANALYSIS PANE                           ║
+     ╚══════════════════════════════════════════╝ -->
+<div class="pane" id="pane-analysis">
+
+  <!-- Critical drops -->
+  <div class="section-title">🚨 Critical drops to fix now</div>
+  <div class="analysis-grid">
+
+    <div class="insight-card red">
+      <div class="insight-header">
+        <div class="insight-icon">🔔</div>
+        <div class="insight-title">Results page is unreachable after stream ends — 92.5% of trackers never see their score</div>
+      </div>
+      <div class="insight-body">
+        Only <strong>7.5% of players</strong> who created a team and actively tracked it ever reach the Results page. The primary reason: the results page becomes inaccessible once the match stream ends, which is precisely when most users try to check their outcome. This is breaking the <strong>core retention loop</strong> — without a score payoff moment, there's no emotional hook to return for the next match.
+        <br><br>
+        <strong>Notifications are the highest-leverage fix available.</strong> A push notification at match end with a score preview ("You finished #142! See how your picks did →") would recover a significant portion of this drop passively — users don't even need to remember to return.
+        <br><br>
+        M53 (Sunday marquee) was the worst at <span class="im">4.9%</span> — the larger casual audience is even more likely to drift away. M54 (same-day second game, more returning players) reached <span class="im">10.0%</span>, suggesting experienced users do try to return — they just can't.
+      </div>
+    </div>
+
+    <div class="insight-card yellow">
+      <div class="insight-header">
+        <div class="insight-icon">⚠️</div>
+        <div class="insight-title">9.3% of users complete all 5 picks but don't confirm — no good reason for this drop to exist</div>
+      </div>
+      <div class="insight-body">
+        Across 7 matches, roughly <strong>62,000 users</strong> selected all 5 matchups and then exited without creating their team. At current M51+ volumes, that's ~10,000–15,000 users per match walking away at the very last step.
+        <br><br>
+        Two likely causes working together:
+        <br><br>
+        <strong>1. Edit CTA confusion:</strong> The Edit Team button sits alongside Confirm on the same screen. At <span class="im">7–10% Edit CTA click rate</span> but only ~30% Edit Confirm rate, a meaningful chunk of users are likely mis-tapping Edit instead of Confirm, entering an edit flow they didn't intend, and abandoning rather than navigating back.
+        <br><br>
+        <strong>2. Redundant confirmation step:</strong> After completing 5 deliberate picks, a separate confirmation screen adds friction without value. Auto-progressing to gameplay on the 5th pick (with a short undo window) would eliminate this drop almost entirely.
+      </div>
+    </div>
+
+    <div class="insight-card yellow full-card">
+      <div class="insight-header">
+        <div class="insight-icon">🃏</div>
+        <div class="insight-title">~53% of team creators use zero power cards — the core strategic layer is invisible to most players</div>
+      </div>
+      <div class="insight-body" style="display:grid;grid-template-columns:1fr 1fr;gap:24px;">
+        <div>
+          Power cards are Versus's primary engagement differentiator — the mechanic that turns a one-time prediction into an active live session. Yet the majority of players never touch one. This is <strong>passive consumption collapse</strong> in action: users make their picks, then watch without interacting again.
+          <br><br>
+          The encouraging signal: among users who <em>do</em> engage with cards, the most common behaviour is using <strong>all 4</strong> — suggesting that once discovered, cards are compelling. The problem is purely discovery and prompting, not willingness.
+          <br><br>
+          Mid-match notifications are the lever here too — a contextual nudge ("Rohit is on fire — now's a great time to play Captain's Charge 🔥") at a strategic moment during the innings would both drive card usage and pull users back into the app between overs.
+        </div>
+        <div>
+          <div class="pc-row">
+            <div class="pc-card">
+              <div class="pc-num" style="color:var(--red)">53%</div>
+              <div class="pc-label">Used 0 cards</div>
+              <div class="pc-sub">~3.2L users</div>
+            </div>
+            <div class="pc-card">
+              <div class="pc-num" style="color:var(--muted)">10%</div>
+              <div class="pc-label">Used 1 card</div>
+              <div class="pc-sub">59,740</div>
+            </div>
+          </div>
+          <div class="pc-row">
+            <div class="pc-card">
+              <div class="pc-num" style="color:var(--muted)">9%</div>
+              <div class="pc-label">Used 2 cards</div>
+              <div class="pc-sub">52,420</div>
+            </div>
+            <div class="pc-card">
+              <div class="pc-num" style="color:var(--muted)">12%</div>
+              <div class="pc-label">Used 3 cards</div>
+              <div class="pc-sub">70,012</div>
+            </div>
+          </div>
+          <div class="pc-row">
+            <div class="pc-card highlight">
+              <div class="pc-num">17%</div>
+              <div class="pc-label">Used all 4 ✦</div>
+              <div class="pc-sub">1,01,169 — largest group</div>
+            </div>
+          </div>
+        </div>
+      </div>
+    </div>
+
+  </div>
+
+  <!-- What's working -->
+  <div class="section-title">✅ What's working well</div>
+  <div class="good-grid">
+
+    <div class="good-card">
+      <div class="good-title">75% team creation without any marketing</div>
+      <div class="good-body">
+        <strong>3 in 4 eligible users create a team</strong> — consistently, across every match from M51 onward. This is a strong baseline for a product with zero paid acquisition yet. The format is resonating with organic audiences and the conversion rate is holding stable even as volumes scaled 8×.
+      </div>
+    </div>
+
+    <div class="good-card">
+      <div class="good-title">Selection funnel is near-frictionless</div>
+      <div class="good-body">
+        Once a user makes their <strong>first pick, only 1–2% drop per subsequent step</strong> — and the drop actually tightens with each pick. Users get more committed the deeper they go. The matchup format is immediately intuitive and validates the core design thesis: head-to-head comparisons require no onboarding.
+      </div>
+    </div>
+
+    <div class="good-card">
+      <div class="good-title">Live tracking engagement is universal</div>
+      <div class="good-body">
+        <strong>~100% of team creators reach the tracking page</strong> — across all 7 matches. Users are watching the live match with Versus open. The product is working as a second-screen companion. The engagement problem isn't getting users into the live session — it's deepening interaction <em>within</em> it.
+      </div>
+    </div>
+
+    <div class="good-card">
+      <div class="good-title">M54 effect: same-day return is real</div>
+      <div class="good-body">
+        M54 (Sunday G2, same day as M53) posted the highest team creation rate (<strong>79.3%</strong>) and the best results-page reach (<strong>10.0%</strong>) of any match. Returning M53 players clearly drove this — it's early evidence that <strong>within-day habit formation</strong> is already occurring, even without any retention mechanics.
+      </div>
+    </div>
+
+    <div class="good-card">
+      <div class="good-title">Scale validated at 2L+ eligible users</div>
+      <div class="good-body">
+        M53 reached <strong>2,17,054 eligible users</strong> — nearly 8× the M49 launch volume — with no meaningful funnel degradation. Conversion rates held steady within ±2pp, which means the product scales without structural breakage. A strong signal ahead of any future marketing investment.
+      </div>
+    </div>
+
+    <div class="good-card">
+      <div class="good-title">Power card all-4 usage is the largest group</div>
+      <div class="good-body">
+        Among users who engage with power cards at all, <strong>using all 4 is the single most common behaviour</strong> (17% of team creators). This suggests the cards are genuinely compelling once discovered — the problem is reaching the 53% who never find them, not the quality of the mechanic itself.
+      </div>
+    </div>
+
+  </div>
+
+  <!-- North star gap -->
+  <div class="section-title">📊 In-match engagement — the north star gap</div>
+  <div class="insight-card blue mb-32">
+    <div class="insight-header">
+      <div class="insight-icon">🎯</div>
+      <div class="insight-title">Users should be returning 2–3× during a match — current power card usage suggests most don't</div>
+    </div>
+    <div class="insight-body">
+      Of the 4 power cards, <strong>Captain's Charge and Boundary Bonus</strong> are almost always worth playing (positive multipliers, no downside timing risk). A fully engaged user should be returning to the app at least twice mid-match just to deploy these — plus additional visits to monitor and time Brake Pad or Strategic Swap.
+      <br><br>
+      With 53% of players never using any card, the current reality is closer to <strong>one visit: pick → forget</strong>. Closing this gap is the most direct lever on in-game engagement density — the product's stated north star. Mid-match contextual notifications timed to match state (powerplay, death overs, a player on a streak) would create the return moments the format is designed around, without adding cognitive load.
+    </div>
+  </div>
+
+  <!-- Next steps -->
+  <div class="section-title">→ Next Steps</div>
+
+  <div class="ns-group">
+    <div class="ns-group-header">
+      <div class="ns-tag immediate">Pick up immediately · Pre-IPL end</div>
+      <div class="ns-group-title">Low-effort, high-impact — target before IPL concludes</div>
+    </div>
+
+    <div class="ns-item">
+      <div class="ns-num">01</div>
+      <div class="ns-content">
+        <div class="ns-title">Enable push notifications for Versus</div>
+        <div class="ns-body">
+          Notifications are the single highest-impact unlock available. Two use cases to build simultaneously:
+          <br>• <strong>Post-match:</strong> "Match over — see how your team did!" with score preview, deep-linking directly to Results page. Recovers the 92.5% post-match cliff.
+          <br>• <strong>Mid-match:</strong> Contextual power card nudges tied to match state ("Kohli just hit a six — play Captain's Charge now!"). Drives the return visits needed for in-game engagement.
+          <code>Dev question: By when can we enable notifications for Versus?</code>
+        </div>
+      </div>
+      <div class="ns-effort"><span class="effort-tag med">Med effort</span></div>
+    </div>
+
+    <div class="ns-item">
+      <div class="ns-num">02</div>
+      <div class="ns-content">
+        <div class="ns-title">Auto-progress to gameplay after 5th pick (or simplify confirm screen)</div>
+        <div class="ns-body">
+          Remove the manual confirmation step after the 5th matchup pick. Auto-create the team and proceed directly to gameplay, with a short undo/edit window (5–10 seconds) for users who want to change something. This eliminates the 9.3% drop at the confirm screen with minimal engineering cost.
+          <br><br>
+          Additionally, investigate whether the Edit Team CTA placement (alongside Confirm) is causing mis-taps. Consider making Edit a secondary action (e.g., smaller text link below the primary Confirm button) to reduce accidental entry into the edit flow.
+          <code>Dev question: How complicated would it be to enable auto-progress from the confirm screen directly to gameplay?</code>
+        </div>
+      </div>
+      <div class="ns-effort"><span class="effort-tag low">Low effort</span></div>
+    </div>
+  </div>
+
+  <div class="ns-group">
+    <div class="ns-group-header">
+      <div class="ns-tag post">Post-IPL · New feature</div>
+      <div class="ns-group-title">Strategic opportunity — build after current season</div>
+    </div>
+
+    <div class="ns-item">
+      <div class="ns-num">03</div>
+      <div class="ns-content">
+        <div class="ns-title">Late-join / next-match team creation for post-start arrivals</div>
+        <div class="ns-body">
+          On average, <strong>1.8–2.2× as many users arrive after match start as arrive before it</strong> — and they're all currently locked out. Building a "create team for the next match" flow (shown to late arrivals in place of the locked Versus screen) would convert this pool into forward-looking retention rather than dead ends. This is a net-new feature and is rightly a post-IPL build, but the opportunity size is significant — potentially doubling the eligible pool over time.
+        </div>
+      </div>
+      <div class="ns-effort"><span class="effort-tag high">New feature</span></div>
+    </div>
+  </div>
+
+</div><!-- /pane-analysis -->
+</div><!-- /content -->
+
+<script>
+function switchTab(tab) {
+  document.querySelectorAll('.tab').forEach(t => t.classList.remove('active'));
+  document.querySelectorAll('.pane').forEach(p => p.classList.remove('active'));
+  document.querySelector(`.tab[onclick="switchTab('${tab}')"]`).classList.add('active');
+  document.getElementById('pane-' + tab).classList.add('active');
+  window.scrollTo({ top: 0, behavior: 'smooth' });
+}
+
+/* Animate pill bars on load and tab switch */
+function animateBars() {
+  document.querySelectorAll('.pill-bar').forEach(el => {
+    const target = el.style.width;
+    if (!target || target === '0%') return;
+    el.style.transition = 'none';
+    el.style.width = '0%';
+    requestAnimationFrame(() => requestAnimationFrame(() => {
+      el.style.transition = 'width 0.72s cubic-bezier(0.16,1,0.3,1)';
+      el.style.width = target;
+    }));
+  });
+}
+
+document.addEventListener('DOMContentLoaded', () => setTimeout(animateBars, 60));
+
+/* Wrap switchTab to re-animate when returning to funnel */
+const _switchTab = switchTab;
+window.switchTab = function(tab) {
+  _switchTab(tab);
+  if (tab === 'funnel') setTimeout(animateBars, 60);
+};
+</script>
+</body>
+</html>
